@@ -1,0 +1,13 @@
+# Nada de esto entra en la imagen
+.git
+target
+varios
+docs
+.env
+.env.*
+*.log
+.vscode
+.idea
+.settings
+.classpath
+.project
