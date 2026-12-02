@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Abrir orden')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 640px;">
+	<h1 class="h3 mb-3">Abrir orden de trabajo</h1>
+	<div class="card shadow-sm">
+		<div class="card-body">
+			<div th:replace="~{fragments/layout :: alertas}"></div>
+			<form th:action="@{/recepcion/ordenes}" th:object="${form}" method="post" novalidate>
+				<div class="mb-3">
+					<label for="idVehiculo" class="form-label">Vehículo</label>
+					<select class="form-select" id="idVehiculo" th:field="*{idVehiculo}" th:classappend="${#fields.hasErrors('idVehiculo')} ? 'is-invalid'">
+						<option value="">Seleccione...</option>
+						<option th:each="v : ${vehiculos}" th:value="${v.id}"
+								th:text="${v.placa + ' — ' + v.marca + ' ' + v.modelo + ' (' + v.cliente.nombres + ')'}">ABC123</option>
+					</select>
+					<div class="invalid-feedback" th:errors="*{idVehiculo}"></div>
+				</div>
+				<div class="mb-3">
+					<label for="motivoIngreso" class="form-label">Motivo de ingreso</label>
+					<textarea class="form-control" id="motivoIngreso" rows="3" th:field="*{motivoIngreso}"
+							  th:classappend="${#fields.hasErrors('motivoIngreso')} ? 'is-invalid'" placeholder="Ej. Suena raro al frenar"></textarea>
+					<div class="invalid-feedback" th:errors="*{motivoIngreso}"></div>
+				</div>
+				<button type="submit" class="btn btn-primary">Abrir orden</button>
+				<a class="btn btn-link" th:href="@{/recepcion/ordenes}">Cancelar</a>
+			</form>
+		</div>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="container">
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+	<h1 class="h3 mb-1">Hola, <span th:text="${perfil.nombreCompleto}">Usuario</span></h1>
+	<p class="text-muted mb-4">Estos son sus datos en CarHARD.
+		<span th:if="${esCliente}">Si alguno está desactualizado, pídale a Recepción que lo corrija.</span>
+		<span th:unless="${esCliente}">Si alguno está desactualizado, pídale al administrador que lo corrija.</span></p>
+
+	<div class="row g-4">
+		<div class="col-lg-4">
+			<div class="card">
+				<div class="ch-perfil-banda"></div>
+				<div class="ch-perfil-cuerpo">
+					<div class="ch-avatar ch-avatar-xl">
+						<img th:if="${tieneFoto}" th:src="@{${nav.foto}}" alt="Foto de perfil">
+						<span th:unless="${tieneFoto}" th:text="${nav.iniciales}">AB</span>
+					</div>
+					<h2 class="h5 mb-1" th:text="${perfil.nombreCompleto}">Nombre</h2>
+					<span class="ch-rol" th:text="${rolEtiqueta}">Rol</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-lg-8">
+			<div class="card">
+				<div class="card-body p-4">
+					<h2 class="h5 mb-3">Datos personales</h2>
+					<dl class="ch-datos ch-datos-grid mb-0">
+						<div><svg class="ic" aria-hidden="true"><use href="#i-perfil"/></svg>
+							<div><dt>Nombre</dt><dd th:text="${perfil.nombreCompleto}">Nombre</dd></div></div>
+						<div><svg class="ic" aria-hidden="true"><use href="#i-usuarios"/></svg>
+							<div><dt>Usuario</dt><dd th:text="${perfil.nombreUsuario}">usuario</dd></div></div>
+						<div><svg class="ic" aria-hidden="true"><use href="#i-clientes"/></svg>
+							<div><dt>Identificación</dt>
+								<dd th:if="${identificacion != null}" th:text="${identificacion}">123</dd>
+								<dd th:unless="${identificacion != null}" class="ch-vacio">Sin registrar</dd></div></div>
+						<div><svg class="ic" aria-hidden="true"><use href="#i-cargo"/></svg>
+							<div><dt>Cargo</dt><dd th:text="${cargo}">Cargo</dd></div></div>
+						<div><svg class="ic" aria-hidden="true"><use href="#i-telefono"/></svg>
+							<div><dt>Teléfono</dt>
+								<dd th:if="${telefono != null}" th:text="${telefono}">300</dd>
+								<dd th:unless="${telefono != null}" class="ch-vacio">Sin registrar</dd></div></div>
+						<div><svg class="ic" aria-hidden="true"><use href="#i-correo"/></svg>
+							<div><dt>Correo electrónico</dt>
+								<dd th:if="${perfil.correo != null}" th:text="${perfil.correo}">a@b.co</dd>
+								<dd th:unless="${perfil.correo != null}" class="ch-vacio">Sin registrar</dd></div></div>
+						<div th:if="${esCliente}"><svg class="ic" aria-hidden="true"><use href="#i-lugar"/></svg>
+							<div><dt>Dirección</dt>
+								<dd th:if="${direccion != null}" th:text="${direccion}">Calle</dd>
+								<dd th:unless="${direccion != null}" class="ch-vacio">Sin registrar</dd></div></div>
+					</dl>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

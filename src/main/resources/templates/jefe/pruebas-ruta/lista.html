@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pruebas de ruta')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+	<h1 class="h3 mb-3">Vehículos por probar en ruta</h1>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle bg-body">
+			<thead><tr><th>Orden</th><th>Vehículo</th><th>Mecánico</th><th>Motivo de ingreso</th><th></th></tr></thead>
+			<tbody>
+				<tr th:each="o : ${ordenes}">
+					<td class="fw-semibold" th:text="${o.numeroOrden}">OT-2026-0001</td>
+					<td th:text="${o.vehiculo.placa + ' · ' + o.vehiculo.marca + ' ' + o.vehiculo.modelo}">ABC123</td>
+					<td th:text="${o.mecanico != null ? o.mecanico.nombreCompleto : ''}">Mecánico</td>
+					<td th:text="${o.motivoIngreso}">Motivo</td>
+					<td class="text-end"><a class="btn btn-sm btn-primary" th:href="@{/jefe/pruebas-ruta/{id}(id=${o.id})}">Probar</a></td>
+				</tr>
+				<tr th:if="${#lists.isEmpty(ordenes)}"><td colspan="5" class="text-muted">No hay vehículos pendientes de prueba de ruta.</td></tr>
+			</tbody>
+		</table>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

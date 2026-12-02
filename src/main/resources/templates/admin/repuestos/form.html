@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Repuesto')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 640px;">
+	<h1 class="h3 mb-3" th:text="${modoEdicion} ? 'Editar repuesto' : 'Nuevo repuesto'">Repuesto</h1>
+	<div class="card shadow-sm">
+		<div class="card-body">
+			<div th:replace="~{fragments/layout :: alertas}"></div>
+			<form th:action="@{${accion}}" th:object="${form}" method="post" novalidate>
+				<div class="mb-3">
+					<label for="codigo" class="form-label">Código</label>
+					<input type="text" class="form-control" id="codigo" th:field="*{codigo}"
+						   th:classappend="${#fields.hasErrors('codigo')} ? 'is-invalid'">
+					<div class="invalid-feedback" th:errors="*{codigo}"></div>
+				</div>
+				<div class="mb-3">
+					<label for="nombre" class="form-label">Nombre</label>
+					<input type="text" class="form-control" id="nombre" th:field="*{nombre}"
+						   th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+					<div class="invalid-feedback" th:errors="*{nombre}"></div>
+				</div>
+				<div class="row">
+					<div class="col-md-6 mb-3">
+						<label for="precioUnitario" class="form-label">Precio unitario (COP)</label>
+						<input type="text" inputmode="decimal" class="form-control" id="precioUnitario" th:field="*{precioUnitario}"
+							   th:classappend="${#fields.hasErrors('precioUnitario')} ? 'is-invalid'">
+						<div class="invalid-feedback" th:errors="*{precioUnitario}"></div>
+					</div>
+					<div class="col-md-6 mb-3">
+						<label for="stock" class="form-label">Stock</label>
+						<input type="text" inputmode="numeric" class="form-control" id="stock" th:field="*{stock}"
+							   th:classappend="${#fields.hasErrors('stock')} ? 'is-invalid'">
+						<div class="invalid-feedback" th:errors="*{stock}"></div>
+					</div>
+				</div>
+				<button type="submit" class="btn btn-primary">Guardar</button>
+				<a class="btn btn-link" th:href="@{/admin/repuestos}">Cancelar</a>
+			</form>
+		</div>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

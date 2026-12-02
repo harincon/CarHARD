@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Servicio')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 640px;">
+	<h1 class="h3 mb-3" th:text="${modoEdicion} ? 'Editar servicio' : 'Nuevo servicio'">Servicio</h1>
+	<div class="card shadow-sm">
+		<div class="card-body">
+			<div th:replace="~{fragments/layout :: alertas}"></div>
+			<form th:action="@{${accion}}" th:object="${form}" method="post" novalidate>
+				<div class="mb-3">
+					<label for="nombre" class="form-label">Nombre</label>
+					<input type="text" class="form-control" id="nombre" th:field="*{nombre}"
+						   th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+					<div class="invalid-feedback" th:errors="*{nombre}"></div>
+				</div>
+				<div class="mb-3">
+					<label for="descripcion" class="form-label">Descripción</label>
+					<input type="text" class="form-control" id="descripcion" th:field="*{descripcion}"
+						   th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'">
+					<div class="invalid-feedback" th:errors="*{descripcion}"></div>
+				</div>
+				<div class="mb-3">
+					<label for="precioBase" class="form-label">Precio base (COP)</label>
+					<input type="text" inputmode="decimal" class="form-control" id="precioBase" th:field="*{precioBase}"
+						   th:classappend="${#fields.hasErrors('precioBase')} ? 'is-invalid'">
+					<div class="invalid-feedback" th:errors="*{precioBase}"></div>
+				</div>
+				<button type="submit" class="btn btn-primary">Guardar</button>
+				<a class="btn btn-link" th:href="@{/admin/servicios}">Cancelar</a>
+			</form>
+		</div>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nuevo cliente')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 640px;">
+	<h1 class="h3 mb-3" th:text="${idEdicion != null} ? 'Editar cliente' : 'Registrar cliente'">Registrar cliente</h1>
+	<div class="card shadow-sm">
+		<div class="card-body">
+			<div th:replace="~{fragments/layout :: alertas}"></div>
+			<form th:action="${idEdicion != null} ? @{/recepcion/clientes/{id}(id=${idEdicion})} : @{/recepcion/clientes}"
+				  th:object="${form}" method="post" novalidate>
+				<div class="mb-3">
+					<label for="documento" class="form-label">Documento</label>
+					<input type="text" class="form-control" id="documento" th:field="*{documento}"
+						   th:readonly="${idEdicion != null}" th:classappend="${#fields.hasErrors('documento')} ? 'is-invalid'">
+					<div class="form-text">Es también su nombre de usuario<span th:if="${idEdicion != null}"> y no se puede cambiar</span>.</div>
+					<div class="invalid-feedback" th:errors="*{documento}"></div>
+				</div>
+				<div class="mb-3">
+					<label for="nombres" class="form-label">Nombre completo</label>
+					<input type="text" class="form-control" id="nombres" th:field="*{nombres}"
+						   th:classappend="${#fields.hasErrors('nombres')} ? 'is-invalid'">
+					<div class="invalid-feedback" th:errors="*{nombres}"></div>
+				</div>
+				<div class="row">
+					<div class="col-md-5 mb-3">
+						<label for="telefono" class="form-label">Teléfono</label>
+						<input type="text" class="form-control" id="telefono" th:field="*{telefono}"
+							   th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
+						<div class="invalid-feedback" th:errors="*{telefono}"></div>
+					</div>
+					<div class="col-md-7 mb-3">
+						<label for="direccion" class="form-label">Dirección</label>
+						<input type="text" class="form-control" id="direccion" th:field="*{direccion}"
+							   th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid'">
+						<div class="invalid-feedback" th:errors="*{direccion}"></div>
+					</div>
+				</div>
+				<div class="mb-3">
+					<label for="correo" class="form-label">Correo electrónico <span class="text-muted fw-normal">(opcional)</span></label>
+					<input type="email" class="form-control" id="correo" th:field="*{correo}"
+						   th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'" maxlength="120" autocomplete="off">
+					<div class="invalid-feedback" th:errors="*{correo}"></div>
+				</div>
+				<button type="submit" class="btn btn-primary" th:text="${idEdicion != null} ? 'Guardar cambios' : 'Registrar'">Registrar</button>
+				<a class="btn btn-link" th:href="${idEdicion != null} ? @{/recepcion/clientes/{id}(id=${idEdicion})} : @{/recepcion/clientes}">Cancelar</a>
+			</form>
+		</div>
+	</div>
+	<div class="card shadow-sm mt-4" th:if="${idEdicion != null}">
+		<div class="card-body">
+			<h2 class="h5 mb-3">Foto de perfil</h2>
+			<div class="d-flex align-items-center gap-3 flex-wrap">
+				<div class="ch-avatar" style="width:72px;height:72px;font-size:1.4rem">
+					<img th:if="${fotoUrl != null}" th:src="@{${fotoUrl}}" alt="Foto del cliente">
+					<span th:unless="${fotoUrl != null}" th:text="${#strings.isEmpty(form.nombres) ? '?' : #strings.toUpperCase(#strings.substring(form.nombres, 0, 1))}">C</span>
+				</div>
+				<form class="flex-grow-1" th:action="@{/recepcion/clientes/{id}/foto(id=${idEdicion})}" method="post" enctype="multipart/form-data">
+					<div class="input-group">
+						<input type="file" class="form-control" name="foto" accept="image/png,image/jpeg,image/gif" aria-label="Foto" required>
+						<button type="submit" class="btn btn-primary">Subir foto</button>
+					</div>
+					<div class="form-text">JPG, PNG o GIF de hasta 4 MB. Se recorta en cuadrado.</div>
+				</form>
+				<form th:if="${fotoUrl != null}" th:action="@{/recepcion/clientes/{id}/foto/eliminar(id=${idEdicion})}" method="post">
+					<button type="submit" class="btn btn-outline-danger">Quitar foto</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

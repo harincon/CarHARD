@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Datos generales de la orden -->
+<div th:fragment="resumen(orden)" class="card shadow-sm mb-3">
+	<div class="card-body">
+		<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+			<h2 class="h5 mb-0" th:text="${orden.numeroOrden}">OT-2026-0001</h2>
+			<span class="badge text-bg-primary fs-6" th:text="${orden.estado.etiqueta()}">Recibido</span>
+		</div>
+		<dl class="row mb-0 small">
+			<dt class="col-sm-3">Vehículo</dt>
+			<dd class="col-sm-9" th:text="${orden.vehiculo.placa + ' · ' + orden.vehiculo.marca + ' ' + orden.vehiculo.modelo + ' ' + orden.vehiculo.anio}">ABC123</dd>
+			<dt class="col-sm-3">Cliente</dt>
+			<dd class="col-sm-9" th:text="${orden.vehiculo.cliente.nombres}">Cliente</dd>
+			<dt class="col-sm-3">Motivo de ingreso</dt>
+			<dd class="col-sm-9" th:text="${orden.motivoIngreso}">Motivo</dd>
+			<dt class="col-sm-3">Ingreso</dt>
+			<dd class="col-sm-9" th:text="${#temporals.format(orden.fechaIngreso, 'dd/MM/yyyy HH:mm')}">fecha</dd>
+			<dt class="col-sm-3" th:if="${orden.fechaEntrega != null}">Fecha de entrega</dt>
+			<dd class="col-sm-9" th:if="${orden.fechaEntrega != null}" th:text="${#temporals.format(orden.fechaEntrega, 'dd/MM/yyyy HH:mm')}">fecha</dd>
+			<dt class="col-sm-3">Mecánico</dt>
+			<dd class="col-sm-9" th:text="${orden.mecanico != null ? orden.mecanico.nombreCompleto : 'Sin asignar'}">Sin asignar</dd>
+		</dl>
+	</div>
+</div>
+
+<!-- HU-16: historial cronologico de estados -->
+<div th:fragment="historial(historial)" class="card shadow-sm mb-3">
+	<div class="card-header bg-body fw-semibold">Historial de estados</div>
+	<ul class="list-group list-group-flush">
+		<li class="list-group-item small" th:each="h : ${historial}">
+			<span class="text-muted" th:text="${#temporals.format(h.fechaHora, 'dd/MM/yyyy HH:mm')}">fecha</span> ·
+			<span th:if="${h.estadoAnterior != null}" th:text="${h.estadoAnterior.etiqueta() + ' → '}">Recibido → </span>
+			<strong th:text="${h.estadoNuevo.etiqueta()}">En diagnóstico</strong>
+			<span class="text-muted" th:text="${' · ' + h.usuario.nombreCompleto}"> · usuario</span>
+			<div th:if="${h.nota != null}" th:text="${h.nota}">nota</div>
+		</li>
+		<li class="list-group-item small text-muted" th:if="${#lists.isEmpty(historial)}">Sin movimientos.</li>
+	</ul>
+</div>
+
+<!-- HU-21: hoja de vida de un vehiculo (base = ruta del detalle de la orden segun el rol) -->
+<div th:fragment="hojaVida(vehiculo, ordenes, base)">
+	<div class="card shadow-sm mb-3">
+		<div class="card-body">
+			<h2 class="h5 mb-2" th:text="${vehiculo.placa + ' · ' + vehiculo.marca + ' ' + vehiculo.modelo}">ABC123</h2>
+			<dl class="row small mb-0">
+				<dt class="col-sm-3">Propietario</dt><dd class="col-sm-9" th:text="${vehiculo.cliente.nombres}">Cliente</dd>
+				<dt class="col-sm-3">Año</dt><dd class="col-sm-9" th:text="${vehiculo.anio}">2020</dd>
+				<dt class="col-sm-3">Color</dt><dd class="col-sm-9" th:text="${vehiculo.color}">Color</dd>
+				<dt class="col-sm-3">Kilometraje</dt><dd class="col-sm-9" th:text="${vehiculo.kilometraje}">0</dd>
+			</dl>
+		</div>
+	</div>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle bg-body">
+			<thead><tr><th>Orden</th><th>Ingreso</th><th>Motivo de ingreso</th><th>Estado</th></tr></thead>
+			<tbody>
+				<tr th:each="o : ${ordenes}">
+					<td class="fw-semibold"><a th:href="@{${base + o.id}}" th:text="${o.numeroOrden}">OT-2026-0001</a></td>
+					<td th:text="${#temporals.format(o.fechaIngreso, 'dd/MM/yyyy')}">fecha</td>
+					<td th:text="${o.motivoIngreso}">Motivo</td>
+					<td><span class="badge text-bg-primary" th:text="${o.estado.etiqueta()}">Recibido</span></td>
+				</tr>
+				<tr th:if="${#lists.isEmpty(ordenes)}"><td colspan="4" class="text-muted">Este vehículo no tiene órdenes de trabajo.</td></tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<!-- HU-18: boton para descargar el PDF del diagnostico -->
+<a th:fragment="botonPdf(orden)" class="btn btn-outline-secondary btn-sm" th:href="@{/ordenes/{id}/diagnostico.pdf(id=${orden.id})}">Descargar PDF</a>
+
+<!-- HU-17: notas de avance de la reparacion (una por linea) -->
+<div th:fragment="avance(orden)" class="card shadow-sm mb-3" th:if="${!#lists.isEmpty(orden.notasAvanceLineas)}">
+	<div class="card-header bg-body fw-semibold">Avance de la reparación</div>
+	<ul class="list-group list-group-flush">
+		<li class="list-group-item small" th:each="n : ${orden.notasAvanceLineas}" th:text="${n}">nota</li>
+	</ul>
+</div>
+
+<!-- HU-11 / HU-12: un diagnostico con su cotizacion (dv = DiagnosticoVista) -->
+<div th:fragment="diagnostico(dv)" class="card shadow-sm mb-3">
+	<div class="card-header bg-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+		<span><strong th:text="${'Diagnóstico ' + dv.diagnostico().serial}">Diagnóstico DX-2026-0001</strong>
+			<span class="text-muted small" th:text="${' · ' + #temporals.format(dv.diagnostico().fecha, 'dd/MM/yyyy HH:mm') + ' · ' + dv.diagnostico().mecanico.nombreCompleto}"></span></span>
+		<span class="badge"
+			  th:classappend="${dv.diagnostico().estadoRevision.name() == 'APROBADO'} ? 'text-bg-success' : (${dv.diagnostico().estadoRevision.name() == 'DEVUELTO'} ? 'text-bg-danger' : 'text-bg-warning')"
+			  th:text="${dv.diagnostico().estadoRevision.name() == 'APROBADO' ? 'Aprobado por el jefe de taller' : (dv.diagnostico().estadoRevision.name() == 'DEVUELTO' ? 'Devuelto' : 'En revisión técnica')}">Estado</span>
+	</div>
+	<div class="card-body">
+		<h3 class="h6">Hallazgos</h3>
+		<p class="mb-3" style="white-space: pre-line" th:text="${dv.diagnostico().hallazgos}">Hallazgos</p>
+		<div class="alert alert-danger py-2" th:if="${dv.diagnostico().observacionJefe != null}">
+			<strong>Observación del jefe de taller:</strong> <span th:text="${dv.diagnostico().observacionJefe}">observación</span>
+		</div>
+		<div th:if="${dv.cotizacion() != null}">
+			<h3 class="h6">Cotización</h3>
+			<div class="table-responsive">
+				<table class="table table-sm align-middle mb-0">
+					<thead><tr><th>Tipo</th><th>Descripción</th><th class="text-end">Cant.</th><th class="text-end">Valor unitario</th><th class="text-end">Total</th></tr></thead>
+					<tbody>
+						<tr th:each="l : ${dv.detalles()}">
+							<td th:text="${l.tipo.name() == 'MANO_OBRA' ? 'Mano de obra' : (l.tipo.name() == 'REPUESTO' ? 'Repuesto' : 'Servicio')}">Repuesto</td>
+							<td th:text="${l.descripcion}">Descripción</td>
+							<td class="text-end" th:text="${l.cantidad}">1</td>
+							<td class="text-end" th:text="${'$' + #numbers.formatDecimal(l.valorUnitario, 1, 'POINT', 0, 'COMMA')}">$0</td>
+							<td class="text-end" th:text="${'$' + #numbers.formatDecimal(l.totalLinea(), 1, 'POINT', 0, 'COMMA')}">$0</td>
+						</tr>
+					</tbody>
+					<tfoot>
+						<tr><td colspan="4" class="text-end">Subtotal</td><td class="text-end" th:text="${'$' + #numbers.formatDecimal(dv.cotizacion().subtotal, 1, 'POINT', 0, 'COMMA')}">$0</td></tr>
+						<tr><td colspan="4" class="text-end" th:text="${'IVA (' + #numbers.formatDecimal(dv.cotizacion().porcentajeIva, 1, 0) + ' %)'}">IVA</td>
+							<td class="text-end" th:text="${'$' + #numbers.formatDecimal(dv.cotizacion().total.subtract(dv.cotizacion().subtotal), 1, 'POINT', 0, 'COMMA')}">$0</td></tr>
+						<tr class="fw-bold"><td colspan="4" class="text-end">Total</td><td class="text-end" th:text="${'$' + #numbers.formatDecimal(dv.cotizacion().total, 1, 'POINT', 0, 'COMMA')}">$0</td></tr>
+					</tfoot>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- HU-24: caja de busqueda por placa o numero de orden (GET ?q=) -->
+<form th:fragment="buscador(accion, q)" class="row g-2 mb-3" method="get" th:action="@{${accion}}" role="search">
+	<div class="col-sm-8 col-md-6">
+		<input type="search" class="form-control" name="q" maxlength="50" th:value="${q}" placeholder="Buscar por placa o número de orden" aria-label="Buscar por placa o número de orden">
+	</div>
+	<div class="col-auto"><button type="submit" class="btn btn-primary">Buscar</button></div>
+	<div class="col-auto" th:if="${!#strings.isEmpty(q)}"><a class="btn btn-outline-secondary" th:href="@{${accion}}">Limpiar</a></div>
+</form>
+
+</body>
+</html>

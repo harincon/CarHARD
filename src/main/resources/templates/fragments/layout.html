@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="light dark">
+	<title th:text="${titulo} + ' · CarHARD'">CarHARD</title>
+	<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+	<link rel="stylesheet" th:href="@{/css/carhard.css}">
+	<script th:src="@{/js/carhard.js}"></script>
+</head>
+<body>
+
+<!-- Iconos (se usan con <svg class="ic"><use href="#i-nombre"/></svg>) -->
+<svg th:fragment="iconos" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+	<symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
+	<symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+	<symbol id="i-usuarios" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2.2.7 3.5 2.8 3.5 5.7"/></symbol>
+	<symbol id="i-servicios" viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L3.5 17.5a2 2 0 0 0 2.9 2.9l5.3-5.3a4.5 4.5 0 0 0 5.9-5.9l-2.8 2.8-2.6-.5-.5-2.6z"/></symbol>
+	<symbol id="i-repuestos" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></symbol>
+	<symbol id="i-ordenes" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></symbol>
+	<symbol id="i-revision" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></symbol>
+	<symbol id="i-ruta" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4.5L18 13H5"/></symbol>
+	<symbol id="i-clientes" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4"/><path d="M14.5 10h4M14.5 14h3"/></symbol>
+	<symbol id="i-perfil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></symbol>
+	<symbol id="i-llave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m16 7 3 3"/><path d="m14 9 2 2"/></symbol>
+	<symbol id="i-salir" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+	<symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+	<symbol id="i-luna" viewBox="0 0 24 24"><path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.8 6.8 0 0 0 10 10z"/></symbol>
+	<symbol id="i-atras" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></symbol>
+	<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+	<symbol id="i-colapsar" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></symbol>
+	<symbol id="i-camara" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+	<symbol id="i-cargo" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M3 13h18"/></symbol>
+	<symbol id="i-telefono" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></symbol>
+	<symbol id="i-correo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+	<symbol id="i-lugar" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+</svg>
+
+<!-- Flecha para volver a la lista de la que se vino (va arriba de la página) -->
+<a th:fragment="volver(url, texto)" class="ch-volver" th:href="${url}" th:title="${texto}" th:aria-label="${texto}"><svg class="ic" aria-hidden="true"><use href="#i-atras"/></svg></a>
+
+<!-- Botón claro/oscuro (también en las páginas sin sesión) -->
+<button th:fragment="botonTema" type="button" class="ch-icono-btn" data-ch-tema aria-label="Cambiar tema" title="Cambiar tema">
+	<svg class="ic ch-luna" aria-hidden="true"><use href="#i-luna"/></svg>
+	<svg class="ic ch-sol" aria-hidden="true"><use href="#i-sol"/></svg>
+</button>
+
+<!-- Barra superior + barra lateral de quien tiene sesión -->
+<th:block th:fragment="navbar" th:if="${session.usuario != null}" th:with="rol=${session.usuario.rol().name()}">
+	<svg th:replace="~{fragments/layout :: iconos}"></svg>
+
+	<aside class="ch-sb" id="menuLateral">
+		<div class="ch-sb-marca">
+			<a class="ch-marca" th:href="@{/inicio}">
+				<span class="ch-logo"><svg class="ic" aria-hidden="true"><use href="#i-servicios"/></svg></span>
+				<span class="ch-txt">Car<b>HARD</b></span>
+			</a>
+		</div>
+		<nav class="ch-sb-nav" aria-label="Menú principal">
+			<a class="ch-item" th:href="@{/inicio}"><svg class="ic" aria-hidden="true"><use href="#i-inicio"/></svg><span class="ch-txt">Inicio</span></a>
+
+			<th:block th:if="${rol == 'ADMIN'}">
+				<div class="ch-grupo"><span class="ch-txt">Operación</span></div>
+				<a class="ch-item" th:href="@{/admin/dashboard}"><svg class="ic" aria-hidden="true"><use href="#i-panel"/></svg><span class="ch-txt">Dashboard</span></a>
+				<a class="ch-item" th:href="@{/admin/ordenes}"><svg class="ic" aria-hidden="true"><use href="#i-ordenes"/></svg><span class="ch-txt">Órdenes</span></a>
+				<div class="ch-grupo"><span class="ch-txt">Administración</span></div>
+				<a class="ch-item" th:href="@{/admin/usuarios}"><svg class="ic" aria-hidden="true"><use href="#i-usuarios"/></svg><span class="ch-txt">Usuarios</span></a>
+				<a class="ch-item" th:href="@{/admin/servicios}"><svg class="ic" aria-hidden="true"><use href="#i-servicios"/></svg><span class="ch-txt">Servicios</span></a>
+				<a class="ch-item" th:href="@{/admin/repuestos}"><svg class="ic" aria-hidden="true"><use href="#i-repuestos"/></svg><span class="ch-txt">Repuestos</span></a>
+			</th:block>
+
+			<th:block th:if="${rol == 'RECEPCIONISTA'}">
+				<div class="ch-grupo"><span class="ch-txt">Recepción</span></div>
+				<a class="ch-item" th:href="@{/recepcion/clientes}"><svg class="ic" aria-hidden="true"><use href="#i-clientes"/></svg><span class="ch-txt">Clientes</span></a>
+				<a class="ch-item" th:href="@{/recepcion/ordenes}"><svg class="ic" aria-hidden="true"><use href="#i-ordenes"/></svg><span class="ch-txt">Órdenes</span></a>
+			</th:block>
+
+			<th:block th:if="${rol == 'MECANICO'}">
+				<div class="ch-grupo"><span class="ch-txt">Taller</span></div>
+				<a class="ch-item" th:href="@{/mecanico/ordenes}"><svg class="ic" aria-hidden="true"><use href="#i-ordenes"/></svg><span class="ch-txt">Mis órdenes</span></a>
+			</th:block>
+
+			<th:block th:if="${rol == 'JEFE_TALLER'}">
+				<div class="ch-grupo"><span class="ch-txt">Calidad</span></div>
+				<a class="ch-item" th:href="@{/jefe/revisiones}"><svg class="ic" aria-hidden="true"><use href="#i-revision"/></svg><span class="ch-txt">Revisiones</span></a>
+				<a class="ch-item" th:href="@{/jefe/pruebas-ruta}"><svg class="ic" aria-hidden="true"><use href="#i-ruta"/></svg><span class="ch-txt">Pruebas de ruta</span></a>
+				<a class="ch-item" th:href="@{/jefe/ordenes}"><svg class="ic" aria-hidden="true"><use href="#i-ordenes"/></svg><span class="ch-txt">Órdenes</span></a>
+			</th:block>
+
+			<th:block th:if="${rol == 'CLIENTE'}">
+				<div class="ch-grupo"><span class="ch-txt">Mi vehículo</span></div>
+				<a class="ch-item" th:href="@{/cliente/mis-ordenes}"><svg class="ic" aria-hidden="true"><use href="#i-ordenes"/></svg><span class="ch-txt">Mis órdenes</span></a>
+			</th:block>
+		</nav>
+		<div class="ch-sb-pie">
+			<a class="ch-item" th:href="@{/cambiar-clave}"><svg class="ic" aria-hidden="true"><use href="#i-llave"/></svg><span class="ch-txt">Cambiar clave</span></a>
+			<form th:action="@{/logout}" method="post">
+				<button type="submit" class="ch-item"><svg class="ic" aria-hidden="true"><use href="#i-salir"/></svg><span class="ch-txt">Salir</span></button>
+			</form>
+			<button type="button" class="ch-item ch-colapsar" data-ch-colapsar aria-controls="menuLateral" aria-expanded="true">
+				<svg class="ic ic-colapsar" aria-hidden="true"><use href="#i-colapsar"/></svg><span class="ch-txt">Contraer menú</span>
+			</button>
+		</div>
+	</aside>
+	<div class="ch-fondo-menu" data-ch-cerrar></div>
+
+	<header class="ch-top">
+		<button type="button" class="ch-icono-btn ch-menu-btn" data-ch-menu aria-controls="menuLateral" aria-label="Abrir menú">
+			<svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>
+		</button>
+		<a class="ch-marca" th:href="@{/inicio}"><span class="ch-logo"><svg class="ic" aria-hidden="true"><use href="#i-servicios"/></svg></span><span>Car<b>HARD</b></span></a>
+		<span class="flex-grow-1"></span>
+		<button th:replace="~{fragments/layout :: botonTema}"></button>
+		<a class="ch-usuario" th:href="@{/inicio}" title="Inicio">
+			<span class="ch-avatar">
+				<img th:if="${nav.foto != null}" th:src="@{${nav.foto}}" alt="">
+				<span th:if="${nav.foto == null}" th:text="${nav.iniciales}">AB</span>
+			</span>
+			<div>
+				<strong th:text="${session.usuario.nombreCompleto()}">Usuario</strong>
+				<small th:text="${session.usuario.rol().etiqueta()}">Rol</small>
+			</div>
+		</a>
+	</header>
+</th:block>
+
+<div th:fragment="alertas">
+	<div class="alert alert-success" role="alert" th:if="${ok}" th:text="${ok}"></div>
+	<div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<th:block th:fragment="scripts">
+	<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+</th:block>
+
+</body>
+</html>

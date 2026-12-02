@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis órdenes')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+	<h1 class="h3 mb-3">Mis órdenes asignadas</h1>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle bg-body">
+			<thead><tr><th>Orden</th><th>Vehículo</th><th>Motivo de ingreso</th><th>Ingreso</th><th>Fase</th></tr></thead>
+			<tbody>
+				<tr th:each="o : ${ordenes}">
+					<td class="fw-semibold"><a th:href="@{/mecanico/ordenes/{id}(id=${o.id})}" th:text="${o.numeroOrden}">OT-2026-0001</a></td>
+					<td th:text="${o.vehiculo.placa + ' · ' + o.vehiculo.marca + ' ' + o.vehiculo.modelo}">ABC123</td>
+					<td th:text="${o.motivoIngreso}">Motivo</td>
+					<td th:text="${#temporals.format(o.fechaIngreso, 'dd/MM/yyyy HH:mm')}">fecha</td>
+					<td><span class="badge text-bg-primary" th:text="${o.estado.etiqueta()}">En diagnóstico</span></td>
+				</tr>
+				<tr th:if="${#lists.isEmpty(ordenes)}"><td colspan="5" class="text-muted">No tiene órdenes asignadas.</td></tr>
+			</tbody>
+		</table>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

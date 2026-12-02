@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hoja de vida del vehículo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 960px;">
+	<a th:replace="~{fragments/layout :: volver(@{/recepcion/clientes/{id}(id=${vehiculo.cliente.id})}, 'Volver al cliente')}"></a>
+	<h1 class="h3 mb-3">Hoja de vida del vehículo</h1>
+	<div th:replace="~{fragments/orden :: hojaVida(${vehiculo}, ${ordenes}, '/recepcion/ordenes/')}"></div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

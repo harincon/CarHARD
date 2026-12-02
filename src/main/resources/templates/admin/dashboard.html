@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+	<h1 class="h3 mb-3">Dashboard</h1>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+
+	<div class="row g-3 mb-4">
+		<div class="col-sm-6 col-lg-4">
+			<div class="card shadow-sm h-100 border-primary" data-total="ordenes" th:attr="data-conteo=${total}">
+				<div class="card-body">
+					<div class="text-muted small">Órdenes de trabajo</div>
+					<div class="display-6 fw-bold" th:text="${total}">0</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-6 col-lg-4">
+			<div class="card shadow-sm h-100 border-success" th:attr="data-valor-mes=${#numbers.formatDecimal(valorMes, 1, 0)}">
+				<div class="card-body">
+					<div class="text-muted small">Valor de cotizaciones aprobadas en <span th:text="${mes}">diciembre 2026</span></div>
+					<div class="display-6 fw-bold" th:text="${'$' + #numbers.formatDecimal(valorMes, 1, 'POINT', 0, 'COMMA')}">$0</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<h2 class="h5">Órdenes por estado</h2>
+	<div class="row g-3 mb-4">
+		<div class="col-6 col-md-4 col-lg-3" th:each="e : ${porEstado}">
+			<div class="card shadow-sm h-100" th:attr="data-estado=${e.key.name()},data-conteo=${e.value}">
+				<div class="card-body">
+					<div class="text-muted small" th:text="${e.key.etiqueta()}">Recibido</div>
+					<div class="h3 fw-bold mb-0" th:text="${e.value}">0</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<h2 class="h5">Órdenes por mecánico</h2>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle bg-body">
+			<thead><tr><th>Mecánico</th><th class="text-end">Órdenes asignadas</th></tr></thead>
+			<tbody>
+				<tr th:each="m : ${porMecanico}">
+					<td th:text="${m[0]}">Mecánico</td>
+					<td class="text-end" th:attr="data-mecanico=${m[0]},data-conteo=${m[1]}" th:text="${m[1]}">0</td>
+				</tr>
+				<tr th:if="${#lists.isEmpty(porMecanico)}"><td colspan="2" class="text-muted">Aún no hay órdenes asignadas.</td></tr>
+			</tbody>
+		</table>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

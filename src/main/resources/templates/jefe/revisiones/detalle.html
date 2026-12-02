@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Revisión técnica')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 1000px;">
+	<a th:replace="~{fragments/layout :: volver(@{/jefe/revisiones}, 'Volver a revisiones')}"></a>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+	<h1 class="h3 mb-3">Revisión técnica</h1>
+	<div th:replace="~{fragments/orden :: resumen(${orden})}"></div>
+	<div class="mb-3" th:if="${!#lists.isEmpty(diagnosticos)}"><div th:replace="~{fragments/orden :: botonPdf(${orden})}"></div></div>
+
+	<div th:each="dv : ${diagnosticos}">
+		<div th:replace="~{fragments/orden :: diagnostico(${dv})}"></div>
+	</div>
+
+	<div class="card shadow-sm mb-3 border-primary" th:if="${enRevision}">
+		<div class="card-body">
+			<h2 class="h6 fw-bold">Decisión del jefe de taller</h2>
+			<div class="row g-3">
+				<div class="col-md-4">
+					<form th:action="@{/jefe/revisiones/{id}/aprobar(id=${orden.id})}" method="post">
+						<button type="submit" class="btn btn-success w-100">Aprobar diagnóstico</button>
+						<div class="form-text">La cotización pasa al cliente para que la apruebe o rechace.</div>
+					</form>
+				</div>
+				<div class="col-md-8">
+					<form th:action="@{/jefe/revisiones/{id}/devolver(id=${orden.id})}" th:object="${devolucion}" method="post" novalidate>
+						<textarea class="form-control mb-2" rows="2" maxlength="500" th:field="*{observacion}" placeholder="Qué debe corregir el mecánico"
+								  th:classappend="${#fields.hasErrors('observacion')} ? 'is-invalid'"></textarea>
+						<div class="invalid-feedback mb-2" th:errors="*{observacion}"></div>
+						<button type="submit" class="btn btn-outline-danger">Devolver al mecánico</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{fragments/orden :: avance(${orden})}"></div>
+	<div th:replace="~{fragments/orden :: historial(${historial})}"></div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

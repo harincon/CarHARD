@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mi orden')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 900px;">
+	<a th:replace="~{fragments/layout :: volver(@{/cliente/mis-ordenes}, 'Volver a mis órdenes')}"></a>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+	<h1 class="h3 mb-1">Su vehículo va en:</h1>
+	<p class="display-6 fw-bold text-primary mb-3" th:text="${orden.estado.etiqueta()}">Recibido</p>
+	<div th:replace="~{fragments/orden :: resumen(${orden})}"></div>
+	<div class="mb-3" th:if="${aprobado != null}"><div th:replace="~{fragments/orden :: botonPdf(${orden})}"></div></div>
+	<div class="alert alert-success" th:if="${orden.estado.name() == 'LISTO'}"><strong>Su vehículo está listo para recoger.</strong> Pase por el taller con su documento.</div>
+	<div class="alert alert-secondary" th:if="${orden.estado.name() == 'ENTREGADO' and orden.fechaEntrega != null}" th:text="${'Entregado el ' + #temporals.format(orden.fechaEntrega, 'dd/MM/yyyy') + '.'}">Entregado el fecha.</div>
+
+	<div th:if="${aprobado != null}">
+		<div th:replace="~{fragments/orden :: diagnostico(${aprobado})}"></div>
+	</div>
+
+	<!-- HU-15: respuesta del cliente a la cotizacion -->
+	<div class="card shadow-sm mb-3 border-primary"
+		 th:if="${aprobado != null and orden.estado.name() == 'ESPERANDO_APROBACION' and aprobado.cotizacion() != null and aprobado.cotizacion().estado.name() == 'PENDIENTE'}">
+		<div class="card-body">
+			<h2 class="h5 fw-bold">¿Autoriza la reparación?</h2>
+			<p class="text-muted">Si aprueba, el taller empieza a reparar su vehículo por el valor cotizado. Si rechaza, la orden se cierra sin reparar.</p>
+			<div class="d-flex flex-wrap gap-2">
+				<form th:action="@{/cliente/ordenes/{id}/aprobar(id=${orden.id})}" method="post">
+					<button type="submit" class="btn btn-success">Aprobar cotización</button>
+				</form>
+				<form th:action="@{/cliente/ordenes/{id}/rechazar(id=${orden.id})}" method="post"
+					  onsubmit="return confirm('¿Seguro que desea rechazar la cotización? La orden se cerrará sin reparar.');">
+					<button type="submit" class="btn btn-outline-danger">Rechazar</button>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{fragments/orden :: avance(${orden})}"></div>
+	<div th:replace="~{fragments/orden :: historial(${historial})}"></div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

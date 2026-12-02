@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Datos del usuario')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+<main class="container">
+	<a th:replace="~{fragments/layout :: volver(@{/admin/usuarios}, 'Volver a usuarios')}"></a>
+	<h1 class="h3 mb-1">Datos de <span th:text="${usuario.nombreCompleto}">Usuario</span></h1>
+	<p class="text-muted mb-4">Solo el Administrador cambia estos datos. La persona los ve en su página de inicio; su clave la cambia ella misma.</p>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+
+	<div class="row g-4">
+		<div class="col-lg-4">
+			<div class="card">
+				<div class="ch-perfil-banda"></div>
+				<div class="ch-perfil-cuerpo">
+					<div class="ch-avatar ch-avatar-xl">
+						<img th:if="${fotoUrl != null}" th:src="@{${fotoUrl}}" alt="Foto de perfil">
+						<span th:unless="${fotoUrl != null}" th:text="${#strings.toUpperCase(#strings.substring(usuario.nombreCompleto, 0, 1))}">A</span>
+					</div>
+					<h2 class="h5 mb-1" th:text="${usuario.nombreCompleto}">Nombre</h2>
+					<span class="ch-rol" th:text="${rolEtiqueta}">Rol</span>
+
+					<form class="mt-4 text-start" th:action="@{/admin/usuarios/{id}/datos/foto(id=${usuario.id})}" method="post" enctype="multipart/form-data">
+						<label for="foto" class="form-label">Foto de perfil</label>
+						<input type="file" class="form-control" id="foto" name="foto" accept="image/png,image/jpeg,image/gif" required>
+						<div class="form-text">JPG, PNG o GIF de hasta 4 MB. Se recorta en cuadrado.</div>
+						<button type="submit" class="btn btn-primary w-100 mt-3">
+							<svg class="ic ic-sm me-1" aria-hidden="true"><use href="#i-camara"/></svg>Subir foto</button>
+					</form>
+					<form class="mt-2" th:if="${fotoUrl != null}" th:action="@{/admin/usuarios/{id}/datos/foto/eliminar(id=${usuario.id})}" method="post">
+						<button type="submit" class="btn btn-outline-danger w-100">Quitar foto</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-lg-8">
+			<div class="card">
+				<div class="card-body p-4">
+					<h2 class="h5 mb-3">Datos personales</h2>
+					<form th:action="@{/admin/usuarios/{id}/datos(id=${usuario.id})}" th:object="${form}" method="post" novalidate>
+						<div class="row g-3">
+							<div class="col-md-6">
+								<label class="form-label" for="nombreCompleto">Nombre</label>
+								<input type="text" class="form-control" id="nombreCompleto" th:value="${usuario.nombreCompleto}" disabled>
+								<div class="form-text" th:if="${rolEtiqueta != 'Administrador'}">Se cambia en <a th:href="@{/admin/usuarios/{id}/editar(id=${usuario.id})}">Editar usuario</a>.</div>
+							</div>
+							<div class="col-md-6">
+								<label class="form-label" for="usuario">Usuario</label>
+								<input type="text" class="form-control" id="usuario" th:value="${usuario.nombreUsuario}" disabled>
+							</div>
+							<div class="col-md-6">
+								<label class="form-label" for="identificacion">Identificación</label>
+								<input type="text" class="form-control" id="identificacion" th:field="*{identificacion}"
+									   th:classappend="${#fields.hasErrors('identificacion')} ? 'is-invalid'" maxlength="20" autocomplete="off">
+								<div class="invalid-feedback" th:errors="*{identificacion}"></div>
+							</div>
+							<div class="col-md-6">
+								<label class="form-label" for="cargo">Cargo</label>
+								<input type="text" class="form-control" id="cargo" th:field="*{cargo}"
+									   th:classappend="${#fields.hasErrors('cargo')} ? 'is-invalid'" maxlength="60" th:placeholder="${rolEtiqueta}">
+								<div class="invalid-feedback" th:errors="*{cargo}"></div>
+							</div>
+							<div class="col-md-6">
+								<label class="form-label" for="telefono">Teléfono</label>
+								<input type="tel" class="form-control" id="telefono" th:field="*{telefono}"
+									   th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'" maxlength="20" autocomplete="off">
+								<div class="invalid-feedback" th:errors="*{telefono}"></div>
+							</div>
+							<div class="col-md-6">
+								<label class="form-label" for="correo">Correo electrónico</label>
+								<input type="email" class="form-control" id="correo" th:field="*{correo}"
+									   th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'" maxlength="120" autocomplete="off">
+								<div class="invalid-feedback" th:errors="*{correo}"></div>
+							</div>
+						</div>
+						<div class="mt-4">
+							<button type="submit" class="btn btn-primary">Guardar cambios</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Orden de trabajo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 1000px;">
+	<a th:replace="~{fragments/layout :: volver(@{/mecanico/ordenes}, 'Volver a mis órdenes')}"></a>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+	<h1 class="h3 mb-3">Orden de trabajo</h1>
+	<div th:replace="~{fragments/orden :: resumen(${orden})}"></div>
+	<div class="mb-3" th:if="${!#lists.isEmpty(diagnosticos)}"><div th:replace="~{fragments/orden :: botonPdf(${orden})}"></div></div>
+
+	<!-- HU-19: el jefe devolvió la prueba de ruta; el mecánico ve por qué -->
+	<div class="alert alert-warning" th:if="${pruebaDevuelta != null}">
+		<strong>Observación de la prueba de ruta:</strong>
+		<span th:text="${pruebaDevuelta.observaciones}">observación</span>
+	</div>
+
+	<!-- HU-17: avance de la reparación, solo mientras la orden está en reparación -->
+	<div class="card shadow-sm mb-3 border-primary" th:if="${orden.estado.name() == 'EN_REPARACION'}">
+		<div class="card-header bg-body fw-semibold">Registrar avance</div>
+		<div class="card-body">
+			<form th:action="@{/mecanico/ordenes/{id}/avance(id=${orden.id})}" th:object="${avance}" method="post" novalidate>
+				<textarea class="form-control mb-2" rows="2" maxlength="500" th:field="*{nota}" placeholder="Qué se hizo (ej. Pastillas instaladas)"
+						  th:classappend="${#fields.hasErrors('nota')} ? 'is-invalid'"></textarea>
+				<div class="invalid-feedback mb-2" th:errors="*{nota}"></div>
+				<button type="submit" class="btn btn-primary">Agregar nota</button>
+			</form>
+			<hr>
+			<form th:action="@{/mecanico/ordenes/{id}/terminar(id=${orden.id})}" method="post"
+				  onsubmit="return confirm('¿Marcar la reparación como terminada? La orden pasa a prueba de ruta.');">
+				<button type="submit" class="btn btn-success">Marcar reparación terminada</button>
+			</form>
+		</div>
+	</div>
+
+	<!-- HU-11 / HU-12: diagnóstico y cotización, solo mientras la orden está en diagnóstico -->
+	<div class="card shadow-sm mb-3 border-primary" th:if="${orden.estado.name() == 'EN_DIAGNOSTICO'}">
+		<div class="card-header bg-body fw-semibold">Diagnóstico y cotización</div>
+		<div class="card-body">
+			<form th:action="@{/mecanico/ordenes/{id}/diagnostico(id=${orden.id})}" th:object="${diagnostico}" method="post" novalidate>
+				<div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+					<p class="mb-0" th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</p>
+				</div>
+				<div class="alert alert-danger" th:if="${#fields.hasErrors('*') and !#fields.hasGlobalErrors()}">
+					Revise los campos marcados en rojo.
+				</div>
+				<div class="mb-3">
+					<label for="hallazgos" class="form-label">Hallazgos</label>
+					<textarea class="form-control" id="hallazgos" rows="4" th:field="*{hallazgos}"
+							  th:classappend="${#fields.hasErrors('hallazgos')} ? 'is-invalid'"
+							  placeholder="Qué encontró al revisar el vehículo"></textarea>
+					<div class="invalid-feedback" th:errors="*{hallazgos}"></div>
+				</div>
+
+				<label class="form-label">Líneas de la cotización</label>
+				<p class="form-text mt-0">Para repuestos y servicios el precio se toma del catálogo. La mano de obra se escribe a mano.</p>
+				<div class="table-responsive">
+					<table class="table table-sm align-top" id="tablaLineas">
+						<thead><tr><th style="width:16%">Tipo</th><th>Ítem / descripción</th><th style="width:16%">Valor (mano de obra)</th><th style="width:10%">Cant.</th></tr></thead>
+						<tbody>
+							<tr class="linea" th:each="l, st : *{lineas}">
+								<td>
+									<select class="form-select form-select-sm tipo" th:field="*{lineas[__${st.index}__].tipo}">
+										<option value="">—</option>
+										<option value="REPUESTO">Repuesto</option>
+										<option value="SERVICIO">Servicio</option>
+										<option value="MANO_OBRA">Mano de obra</option>
+									</select>
+									<div class="text-danger small" th:errors="*{lineas[__${st.index}__].tipo}"></div>
+								</td>
+								<td>
+									<select class="form-select form-select-sm mb-1 campo-REPUESTO" th:field="*{lineas[__${st.index}__].idRepuesto}"
+											th:classappend="${#fields.hasErrors('lineas[__${st.index}__].idRepuesto')} ? 'is-invalid'">
+										<option value="">Repuesto...</option>
+										<option th:each="r : ${repuestos}" th:value="${r.id}"
+												th:text="${r.codigo + ' · ' + r.nombre + ' · $' + #numbers.formatDecimal(r.precioUnitario, 1, 'POINT', 0, 'COMMA')}">Repuesto</option>
+									</select>
+									<div class="invalid-feedback" th:errors="*{lineas[__${st.index}__].idRepuesto}"></div>
+									<select class="form-select form-select-sm mb-1 campo-SERVICIO" th:field="*{lineas[__${st.index}__].idServicio}"
+											th:classappend="${#fields.hasErrors('lineas[__${st.index}__].idServicio')} ? 'is-invalid'">
+										<option value="">Servicio...</option>
+										<option th:each="s : ${servicios}" th:value="${s.id}"
+												th:text="${s.nombre + ' · $' + #numbers.formatDecimal(s.precioBase, 1, 'POINT', 0, 'COMMA')}">Servicio</option>
+									</select>
+									<div class="invalid-feedback" th:errors="*{lineas[__${st.index}__].idServicio}"></div>
+									<input type="text" class="form-control form-control-sm campo-MANO_OBRA" placeholder="Descripción de la mano de obra"
+										   th:field="*{lineas[__${st.index}__].descripcion}"
+										   th:classappend="${#fields.hasErrors('lineas[__${st.index}__].descripcion')} ? 'is-invalid'">
+									<div class="invalid-feedback" th:errors="*{lineas[__${st.index}__].descripcion}"></div>
+								</td>
+								<td>
+									<input type="text" inputmode="numeric" class="form-control form-control-sm campo-MANO_OBRA" placeholder="Sin puntos, ej. 60000"
+										   th:field="*{lineas[__${st.index}__].valor}"
+										   th:classappend="${#fields.hasErrors('lineas[__${st.index}__].valor')} ? 'is-invalid'">
+									<div class="invalid-feedback" th:errors="*{lineas[__${st.index}__].valor}"></div>
+								</td>
+								<td>
+									<input type="text" inputmode="numeric" class="form-control form-control-sm" th:field="*{lineas[__${st.index}__].cantidad}"
+										   th:classappend="${#fields.hasErrors('lineas[__${st.index}__].cantidad')} ? 'is-invalid'">
+									<div class="invalid-feedback" th:errors="*{lineas[__${st.index}__].cantidad}"></div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="d-flex flex-wrap gap-2">
+					<button type="button" class="btn btn-outline-secondary btn-sm" id="agregarLinea">Agregar línea</button>
+					<button type="submit" class="btn btn-primary ms-auto">Enviar a revisión técnica</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<div th:each="dv : ${diagnosticos}">
+		<div th:replace="~{fragments/orden :: diagnostico(${dv})}"></div>
+	</div>
+
+	<div th:replace="~{fragments/orden :: avance(${orden})}"></div>
+	<div th:replace="~{fragments/orden :: historial(${historial})}"></div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+	// Muestra en cada fila solo los campos del tipo elegido y permite agregar filas.
+	(function () {
+		const tabla = document.querySelector('#tablaLineas tbody');
+		if (!tabla) { return; }
+		function actualizar(fila) {
+			const tipo = fila.querySelector('select.tipo').value;
+			['REPUESTO', 'SERVICIO', 'MANO_OBRA'].forEach(function (t) {
+				fila.querySelectorAll('.campo-' + t).forEach(function (el) {
+					el.style.display = (tipo === t || tipo === '') && (tipo !== '' || t === 'REPUESTO') ? '' : 'none';
+				});
+			});
+		}
+		// Al cambiar el tipo se vacían los campos de los otros tipos, para no enviar valores que ya no se ven.
+		function limpiarOcultos(fila) {
+			const tipo = fila.querySelector('select.tipo').value;
+			if (tipo === '') { return; }
+			['REPUESTO', 'SERVICIO', 'MANO_OBRA'].forEach(function (t) {
+				if (t === tipo) { return; }
+				fila.querySelectorAll('.campo-' + t).forEach(function (el) {
+					el.classList.remove('is-invalid');
+					if (el.tagName === 'SELECT') { el.selectedIndex = 0; } else { el.value = ''; }
+				});
+			});
+		}
+		tabla.addEventListener('change', function (e) {
+			if (e.target.classList.contains('tipo')) {
+				limpiarOcultos(e.target.closest('tr'));
+				actualizar(e.target.closest('tr'));
+			}
+		});
+		tabla.querySelectorAll('tr.linea').forEach(actualizar);
+		document.getElementById('agregarLinea').addEventListener('click', function () {
+			const filas = tabla.querySelectorAll('tr.linea');
+			const nueva = filas[filas.length - 1].cloneNode(true);
+			const indice = filas.length;
+			nueva.querySelectorAll('[name]').forEach(function (el) {
+				el.name = el.name.replace(/lineas\[\d+\]/, 'lineas[' + indice + ']');
+				if (el.id) { el.id = el.id.replace(/lineas\d+/, 'lineas' + indice); }
+				el.classList.remove('is-invalid');
+				if (el.tagName === 'SELECT') { el.selectedIndex = 0; } else { el.value = el.name.endsWith('.cantidad') ? '1' : ''; }
+			});
+			nueva.querySelectorAll('.invalid-feedback').forEach(function (el) { el.textContent = ''; });
+			tabla.appendChild(nueva);
+			actualizar(nueva);
+		});
+	})();
+</script>
+</body>
+</html>

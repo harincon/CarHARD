@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios internos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+	<div class="d-flex justify-content-between align-items-center mb-3">
+		<h1 class="h3 mb-0">Usuarios internos</h1>
+		<a class="btn btn-primary" th:href="@{/admin/usuarios/nuevo}">Nuevo usuario</a>
+	</div>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle bg-body">
+			<thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+			<tbody>
+				<tr th:each="u : ${usuarios}">
+					<td th:text="${u.nombreUsuario}">usuario</td>
+					<td th:text="${u.nombreCompleto}">Nombre</td>
+					<td th:text="${u.rol.nombreRol}">ROL</td>
+					<td>
+						<span class="badge text-bg-success" th:if="${u.activo}">Activo</span>
+						<span class="badge text-bg-secondary" th:unless="${u.activo}">Inactivo</span>
+					</td>
+					<td class="text-end">
+						<a class="btn btn-sm btn-outline-primary" th:href="@{/admin/usuarios/{id}/datos(id=${u.id})}">Datos</a>
+						<a class="btn btn-sm btn-outline-secondary" th:if="${u.rol.nombreRol != 'ADMIN'}"
+						   th:href="@{/admin/usuarios/{id}/editar(id=${u.id})}">Editar</a>
+						<form class="d-inline" method="post" th:if="${u.activo and u.id != session.usuario.idUsuario()}"
+							  th:action="@{/admin/usuarios/{id}/inactivar(id=${u.id})}">
+							<button class="btn btn-sm btn-outline-danger" type="submit">Inactivar</button>
+						</form>
+						<form class="d-inline" method="post" th:unless="${u.activo}"
+							  th:action="@{/admin/usuarios/{id}/activar(id=${u.id})}">
+							<button class="btn btn-sm btn-outline-success" type="submit">Activar</button>
+						</form>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

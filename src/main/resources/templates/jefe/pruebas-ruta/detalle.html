@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Prueba de ruta')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 1000px;">
+	<a th:replace="~{fragments/layout :: volver(@{/jefe/pruebas-ruta}, 'Volver a pruebas de ruta')}"></a>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+	<h1 class="h3 mb-3">Prueba de ruta</h1>
+	<div th:replace="~{fragments/orden :: resumen(${orden})}"></div>
+	<div th:replace="~{fragments/orden :: avance(${orden})}"></div>
+
+	<div class="card shadow-sm mb-3 border-primary" th:if="${enPrueba}">
+		<div class="card-body">
+			<h2 class="h6 fw-bold">Resultado de la prueba de ruta</h2>
+			<div class="row g-3">
+				<div class="col-md-6">
+					<form th:action="@{/jefe/pruebas-ruta/{id}/aprobar(id=${orden.id})}" th:object="${prueba}" method="post" novalidate>
+						<textarea class="form-control mb-2" rows="2" maxlength="500" th:field="*{observaciones}" placeholder="Observaciones (opcional)"
+								  th:classappend="${#fields.hasErrors('observaciones')} ? 'is-invalid'"></textarea>
+						<div class="invalid-feedback mb-2" th:errors="*{observaciones}"></div>
+						<button type="submit" class="btn btn-success w-100">Aprobar: el vehículo queda listo</button>
+					</form>
+				</div>
+				<div class="col-md-6">
+					<form th:action="@{/jefe/pruebas-ruta/{id}/devolver(id=${orden.id})}" th:object="${devolucion}" method="post" novalidate>
+						<textarea class="form-control mb-2" rows="2" maxlength="500" th:field="*{observacion}" placeholder="Qué debe corregir el mecánico"
+								  th:classappend="${#fields.hasErrors('observacion')} ? 'is-invalid'"></textarea>
+						<div class="invalid-feedback mb-2" th:errors="*{observacion}"></div>
+						<button type="submit" class="btn btn-outline-danger w-100">Devolver a reparación</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{fragments/orden :: historial(${historial})}"></div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

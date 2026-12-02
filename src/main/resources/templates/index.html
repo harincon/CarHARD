@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CarHARD · Seguimiento de órdenes de reparación</title>
+	<meta name="description" content="CarHARD registra cada orden de reparación del taller y permite que el cliente consulte en qué fase va su vehículo.">
+	<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+	<style>
+		:root { --ch-azul: #1f3864; --ch-azul-2: #2f5496; --ch-acento: #f2a900; }
+		body { background: #f7f8fb; }
+		.ch-nav { background: var(--ch-azul); }
+		.ch-hero { background: linear-gradient(135deg, var(--ch-azul) 0%, var(--ch-azul-2) 100%); color: #fff; }
+		.ch-hero .lead { color: rgba(255,255,255,.85); max-width: 40rem; }
+		.ch-marca { font-weight: 800; letter-spacing: .02em; }
+		.ch-marca span { color: var(--ch-acento); }
+		.ch-btn-acento { background: var(--ch-acento); border-color: var(--ch-acento); color: #1b1b1b; font-weight: 600; }
+		.ch-btn-acento:hover { background: #d99700; border-color: #d99700; color: #1b1b1b; }
+		.ch-paso { position: relative; background: #fff; border: 1px solid #e3e7ef; border-radius: .75rem; padding: 1rem; height: 100%; }
+		.ch-paso .num { width: 2rem; height: 2rem; border-radius: 50%; background: var(--ch-azul); color: #fff;
+			display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; }
+		.ch-paso .quien { font-size: .8rem; color: #6c757d; }
+		.ch-rol { background: #fff; border: 1px solid #e3e7ef; border-radius: .75rem; padding: 1.25rem; height: 100%; }
+		.ch-rol .icono { width: 2.75rem; height: 2.75rem; border-radius: .6rem; background: #eaf0fb; color: var(--ch-azul);
+			display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+		.ch-cliente { background: #fff; border: 1px solid #e3e7ef; border-left: 6px solid var(--ch-acento); border-radius: .75rem; }
+		section { scroll-margin-top: 4rem; }
+	</style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark ch-nav sticky-top">
+	<div class="container">
+		<a class="navbar-brand ch-marca" th:href="@{/}">Car<span>HARD</span></a>
+		<div class="d-flex gap-2">
+			<a class="btn btn-outline-light btn-sm d-none d-sm-inline-block" href="#como-funciona">Cómo funciona</a>
+			<a class="btn ch-btn-acento btn-sm" th:if="${session.usuario == null}" th:href="@{/login}">Ingresar</a>
+			<a class="btn ch-btn-acento btn-sm" th:if="${session.usuario != null}" th:href="@{/inicio}">Ir a mi panel</a>
+		</div>
+	</div>
+</nav>
+
+<header class="ch-hero py-5" role="banner">
+	<div class="container py-lg-4 w-100">
+		<p class="text-uppercase small fw-semibold mb-2" style="color: var(--ch-acento); letter-spacing: .08em;">Taller automotriz</p>
+		<h1 class="display-5 fw-bold mb-3">Su vehículo en buenas manos,<br class="d-none d-md-inline"> y siempre sabe en qué va.</h1>
+		<p class="lead mb-4">CarHARD registra cada orden de reparación del taller —ingreso, diagnóstico, cotización, reparación y entrega— y le permite al cliente consultar en qué fase está su carro, sin llamar ni preguntar en recepción.</p>
+		<div class="d-flex flex-wrap gap-2">
+			<a class="btn btn-lg ch-btn-acento" th:if="${session.usuario == null}" th:href="@{/login}">Ingresar</a>
+			<a class="btn btn-lg ch-btn-acento" th:if="${session.usuario != null}" th:href="@{/inicio}">Ir a mi panel</a>
+			<a class="btn btn-lg btn-outline-light" href="#como-funciona">Cómo funciona</a>
+		</div>
+	</div>
+</header>
+
+<main>
+	<section id="como-funciona" class="py-5">
+		<div class="container">
+			<h2 class="h3 fw-bold mb-1">Cómo funciona</h2>
+			<p class="text-muted mb-4">Cada orden de trabajo pasa por estas fases. Cada cambio queda registrado con quién lo hizo y cuándo.</p>
+			<div class="row g-3">
+				<div class="col-6 col-md-3"><div class="ch-paso"><span class="num">1</span><h3 class="h6 fw-bold mt-2 mb-1">Recibido</h3><p class="small mb-1">Se registra el vehículo y el motivo de ingreso.</p><span class="quien">Recepcionista</span></div></div>
+				<div class="col-6 col-md-3"><div class="ch-paso"><span class="num">2</span><h3 class="h6 fw-bold mt-2 mb-1">En diagnóstico</h3><p class="small mb-1">El mecánico revisa el carro y arma la cotización.</p><span class="quien">Mecánico</span></div></div>
+				<div class="col-6 col-md-3"><div class="ch-paso"><span class="num">3</span><h3 class="h6 fw-bold mt-2 mb-1">Revisión técnica</h3><p class="small mb-1">El jefe de taller aprueba el diagnóstico o lo devuelve.</p><span class="quien">Jefe de Taller</span></div></div>
+				<div class="col-6 col-md-3"><div class="ch-paso"><span class="num">4</span><h3 class="h6 fw-bold mt-2 mb-1">Esperando aprobación</h3><p class="small mb-1">El cliente ve la cotización y la aprueba o la rechaza.</p><span class="quien">Cliente</span></div></div>
+				<div class="col-6 col-md-3"><div class="ch-paso"><span class="num">5</span><h3 class="h6 fw-bold mt-2 mb-1">En reparación</h3><p class="small mb-1">Se ejecuta el trabajo y se registran notas de avance.</p><span class="quien">Mecánico</span></div></div>
+				<div class="col-6 col-md-3"><div class="ch-paso"><span class="num">6</span><h3 class="h6 fw-bold mt-2 mb-1">Prueba de ruta</h3><p class="small mb-1">Se prueba el vehículo antes de darlo por terminado.</p><span class="quien">Jefe de Taller</span></div></div>
+				<div class="col-6 col-md-3"><div class="ch-paso"><span class="num">7</span><h3 class="h6 fw-bold mt-2 mb-1">Listo</h3><p class="small mb-1">El cliente ve que ya puede recoger su vehículo.</p><span class="quien">Cliente</span></div></div>
+				<div class="col-6 col-md-3"><div class="ch-paso"><span class="num">8</span><h3 class="h6 fw-bold mt-2 mb-1">Entregado</h3><p class="small mb-1">Se entrega el vehículo y se cierra la orden.</p><span class="quien">Recepcionista</span></div></div>
+			</div>
+		</div>
+	</section>
+
+	<section id="roles" class="py-5 bg-white border-top border-bottom">
+		<div class="container">
+			<h2 class="h3 fw-bold mb-1">Una herramienta para cada persona del taller</h2>
+			<p class="text-muted mb-4">Cada usuario entra con su cuenta y ve solo lo que le corresponde.</p>
+			<div class="row g-3">
+				<div class="col-md-6 col-lg-4"><div class="ch-rol"><span class="icono">AD</span><h3 class="h5 fw-bold mt-3">Administrador</h3><p class="mb-0 text-muted">Crea los usuarios del taller y mantiene el catálogo de servicios y repuestos con sus precios.</p></div></div>
+				<div class="col-md-6 col-lg-4"><div class="ch-rol"><span class="icono">RE</span><h3 class="h5 fw-bold mt-3">Recepcionista</h3><p class="mb-0 text-muted">Registra al cliente y sus vehículos, abre la orden de trabajo, la asigna a un mecánico y entrega el carro.</p></div></div>
+				<div class="col-md-6 col-lg-4"><div class="ch-rol"><span class="icono">ME</span><h3 class="h5 fw-bold mt-3">Mecánico</h3><p class="mb-0 text-muted">Registra el diagnóstico, arma la cotización con repuestos y servicios y anota el avance de la reparación.</p></div></div>
+				<div class="col-md-6 col-lg-4"><div class="ch-rol"><span class="icono">JT</span><h3 class="h5 fw-bold mt-3">Jefe de Taller</h3><p class="mb-0 text-muted">Revisa los diagnósticos antes de enviarlos al cliente y hace la prueba de ruta final.</p></div></div>
+				<div class="col-md-6 col-lg-4"><div class="ch-rol"><span class="icono">CL</span><h3 class="h5 fw-bold mt-3">Cliente</h3><p class="mb-0 text-muted">Consulta en qué fase va su carro, aprueba o rechaza la cotización y revisa el historial de sus vehículos.</p></div></div>
+			</div>
+		</div>
+	</section>
+
+	<section class="py-5">
+		<div class="container">
+			<div class="ch-cliente p-4 p-md-5 d-md-flex align-items-center justify-content-between gap-4">
+				<div>
+					<h2 class="h4 fw-bold">¿Ya dejó su carro en el taller?</h2>
+					<p class="mb-md-0 text-muted">En recepción le entregan su usuario (su número de documento) y una clave temporal. Al ingresar por primera vez el sistema le pide crear su propia clave.</p>
+				</div>
+				<a class="btn btn-lg ch-btn-acento flex-shrink-0" th:if="${session.usuario == null}" th:href="@{/login}">Ingresar</a>
+				<a class="btn btn-lg ch-btn-acento flex-shrink-0" th:if="${session.usuario != null}" th:href="@{/inicio}">Ir a mi panel</a>
+			</div>
+		</div>
+	</section>
+</main>
+
+<footer class="py-4 border-top bg-white">
+	<div class="container small text-muted d-flex flex-column flex-md-row justify-content-between gap-2">
+		<span><strong class="ch-marca" style="color: var(--ch-azul);">Car<span>HARD</span></strong> · Sistema de gestión de órdenes de reparación</span>
+		<span>Prototipo académico · Programación en Java · Unidades Tecnológicas de Santander</span>
+	</div>
+</footer>
+
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

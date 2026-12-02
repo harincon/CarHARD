@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Órdenes de trabajo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+	<div class="d-flex justify-content-between align-items-center mb-3">
+		<h1 class="h3 mb-0">Órdenes de trabajo</h1>
+		<a class="btn btn-primary" th:href="@{/recepcion/ordenes/nueva}">Abrir orden</a>
+	</div>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+	<form th:replace="~{fragments/orden :: buscador('/recepcion/ordenes', ${q})}"></form>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle bg-body">
+			<thead><tr><th>Orden</th><th>Placa</th><th>Cliente</th><th>Motivo de ingreso</th><th>Ingreso</th><th>Estado</th></tr></thead>
+			<tbody>
+				<tr th:each="o : ${ordenes}">
+					<td class="fw-semibold"><a th:href="@{/recepcion/ordenes/{id}(id=${o.id})}" th:text="${o.numeroOrden}">OT-2026-0001</a></td>
+					<td th:text="${o.vehiculo.placa}">ABC123</td>
+					<td th:text="${o.vehiculo.cliente.nombres}">Cliente</td>
+					<td th:text="${o.motivoIngreso}">Motivo</td>
+					<td th:text="${#temporals.format(o.fechaIngreso, 'dd/MM/yyyy HH:mm')}">fecha</td>
+					<td><span class="badge text-bg-primary" th:text="${o.estado.etiqueta()}">Recibido</span></td>
+				</tr>
+				<tr th:if="${#lists.isEmpty(ordenes)}">				<td colspan="6" class="text-muted" th:text="${#strings.isEmpty(q) ? 'Aún no hay órdenes registradas.' : 'No se encontraron órdenes para la búsqueda.'}">Aún no hay órdenes registradas.</td></tr>
+			</tbody>
+		</table>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

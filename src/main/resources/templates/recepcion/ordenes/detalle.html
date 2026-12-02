@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Orden de trabajo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 860px;">
+	<a th:replace="~{fragments/layout :: volver(@{/recepcion/ordenes}, 'Volver a órdenes')}"></a>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+	<h1 class="h3 mb-3">Orden de trabajo</h1>
+	<div th:replace="~{fragments/orden :: resumen(${orden})}"></div>
+	<div class="mb-3" th:if="${!#lists.isEmpty(diagnosticos)}"><div th:replace="~{fragments/orden :: botonPdf(${orden})}"></div></div>
+
+	<div class="card shadow-sm mb-3 border-primary" th:if="${orden.estado.name() == 'RECIBIDO'}">
+		<div class="card-body">
+			<h2 class="h6 fw-bold">Asignar a un mecánico</h2>
+			<form class="row g-2 align-items-start" th:action="@{/recepcion/ordenes/{id}/asignar(id=${orden.id})}" th:object="${asignar}" method="post" novalidate>
+				<div class="col-md-8">
+					<select class="form-select" th:field="*{idMecanico}" th:classappend="${#fields.hasErrors('idMecanico')} ? 'is-invalid'">
+						<option value="">Seleccione un mecánico...</option>
+						<option th:each="m : ${mecanicos}" th:value="${m.id}" th:text="${m.nombreCompleto}">Mecánico</option>
+					</select>
+					<div class="invalid-feedback" th:errors="*{idMecanico}"></div>
+				</div>
+				<div class="col-md-4"><button type="submit" class="btn btn-primary w-100">Asignar</button></div>
+			</form>
+		</div>
+	</div>
+	<!-- HU-20: entrega del vehículo, solo cuando la orden está lista -->
+	<div class="card shadow-sm mb-3 border-success" th:if="${orden.estado.name() == 'LISTO'}">
+		<div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+			<div>
+				<h2 class="h6 fw-bold mb-1">El vehículo está listo para entregar</h2>
+				<p class="text-muted small mb-0">Confirme la entrega cuando el cliente recoja su vehículo.</p>
+			</div>
+			<form th:action="@{/recepcion/ordenes/{id}/entregar(id=${orden.id})}" method="post"
+				  onsubmit="return confirm('¿Confirma que el vehículo fue entregado al cliente?');">
+				<button type="submit" class="btn btn-success">Confirmar entrega</button>
+			</form>
+		</div>
+	</div>
+	<div th:replace="~{fragments/orden :: avance(${orden})}"></div>
+	<div th:each="dv : ${diagnosticos}"><div th:replace="~{fragments/orden :: diagnostico(${dv})}"></div></div>
+	<div th:replace="~{fragments/orden :: historial(${historial})}"></div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

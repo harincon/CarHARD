@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ingresar')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: iconos}"></svg>
+<div class="ch-tema-flotante"><button th:replace="~{fragments/layout :: botonTema}"></button></div>
+<main class="container py-5" style="max-width: 440px;">
+	<p class="mb-3"><a th:href="@{/}" class="text-decoration-none">&larr; Volver al inicio</a></p>
+	<h1 class="h3 text-center mb-4">CarHARD</h1>
+	<p class="text-center text-muted">Seguimiento de órdenes de reparación</p>
+	<div class="card shadow-sm">
+		<div class="card-body">
+			<div th:replace="~{fragments/layout :: alertas}"></div>
+			<form th:action="@{/login}" th:object="${form}" method="post" novalidate>
+				<div class="mb-3">
+					<label for="nombreUsuario" class="form-label">Usuario</label>
+					<input type="text" class="form-control" id="nombreUsuario" th:field="*{nombreUsuario}"
+						   th:classappend="${#fields.hasErrors('nombreUsuario')} ? 'is-invalid'" autocomplete="username" autofocus>
+					<div class="invalid-feedback" th:errors="*{nombreUsuario}"></div>
+				</div>
+				<div class="mb-3">
+					<label for="password" class="form-label">Clave</label>
+					<input type="password" class="form-control" id="password" name="password"
+						   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" autocomplete="current-password">
+					<div class="invalid-feedback" th:errors="*{password}"></div>
+				</div>
+				<button type="submit" class="btn btn-primary w-100">Ingresar</button>
+			</form>
+		</div>
+	</div>
+</main>
+</body>
+</html>

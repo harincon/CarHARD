@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mis órdenes')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+	<h1 class="h3 mb-3">Mis órdenes</h1>
+	<div th:replace="~{fragments/layout :: alertas}"></div>
+	<h2 class="h5 mb-2">Mis vehículos</h2>
+	<div class="table-responsive mb-4">
+		<table class="table table-sm align-middle bg-body">
+			<thead><tr><th>Placa</th><th>Vehículo</th><th></th></tr></thead>
+			<tbody>
+				<tr th:each="v : ${vehiculos}">
+					<td class="fw-semibold" th:text="${v.placa}">ABC123</td>
+					<td th:text="${v.marca + ' ' + v.modelo + ' ' + v.anio}">Marca Modelo 2020</td>
+					<td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/cliente/vehiculos/{id}/hoja-de-vida(id=${v.id})}">Hoja de vida</a></td>
+				</tr>
+				<tr th:if="${#lists.isEmpty(vehiculos)}"><td colspan="3" class="text-muted">Aún no tiene vehículos registrados.</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<h2 class="h5 mb-2">Mis órdenes</h2>
+	<div class="row g-3">
+		<div class="col-md-6 col-lg-4" th:each="o : ${ordenes}">
+			<a class="card h-100 text-decoration-none shadow-sm" th:href="@{/cliente/ordenes/{id}(id=${o.id})}">
+				<div class="card-body">
+					<div class="d-flex justify-content-between align-items-start mb-2">
+						<span class="fw-semibold text-body" th:text="${o.numeroOrden}">OT-2026-0001</span>
+						<span class="badge text-bg-primary" th:text="${o.estado.etiqueta()}">Recibido</span>
+					</div>
+					<p class="mb-1 text-body" th:text="${o.vehiculo.placa + ' · ' + o.vehiculo.marca + ' ' + o.vehiculo.modelo}">ABC123</p>
+					<p class="small text-muted mb-0" th:text="${o.motivoIngreso}">Motivo</p>
+				</div>
+				<div class="card-footer bg-body small text-success fw-semibold" th:if="${o.estado.name() == 'LISTO'}">Listo para recoger</div>
+				<div class="card-footer bg-body small text-primary" th:if="${o.estado.name() == 'ESPERANDO_APROBACION'}">
+					Tiene una cotización por aprobar
+				</div>
+			</a>
+		</div>
+		<div class="col-12" th:if="${#lists.isEmpty(ordenes)}">
+			<p class="text-muted">Aún no tiene órdenes de trabajo registradas.</p>
+		</div>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

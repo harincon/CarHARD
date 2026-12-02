@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Vehículo')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 640px;">
+	<h1 class="h3 mb-1" th:text="${modoEdicion} ? 'Editar vehículo' : 'Nuevo vehículo'">Vehículo</h1>
+	<p class="text-muted">Cliente: <strong th:text="${cliente.nombres}">Cliente</strong> (<span th:text="${cliente.documento}">0000</span>)</p>
+	<div class="card shadow-sm">
+		<div class="card-body">
+			<div th:replace="~{fragments/layout :: alertas}"></div>
+			<form th:action="@{${accion}}" th:object="${form}" method="post" novalidate>
+				<div class="row">
+					<div class="col-md-4 mb-3">
+						<label for="placa" class="form-label">Placa</label>
+						<input type="text" class="form-control" id="placa" th:field="*{placa}"
+							   th:classappend="${#fields.hasErrors('placa')} ? 'is-invalid'">
+						<div class="invalid-feedback" th:errors="*{placa}"></div>
+					</div>
+					<div class="col-md-4 mb-3">
+						<label for="marca" class="form-label">Marca</label>
+						<input type="text" class="form-control" id="marca" th:field="*{marca}"
+							   th:classappend="${#fields.hasErrors('marca')} ? 'is-invalid'">
+						<div class="invalid-feedback" th:errors="*{marca}"></div>
+					</div>
+					<div class="col-md-4 mb-3">
+						<label for="modelo" class="form-label">Modelo</label>
+						<input type="text" class="form-control" id="modelo" th:field="*{modelo}"
+							   th:classappend="${#fields.hasErrors('modelo')} ? 'is-invalid'">
+						<div class="invalid-feedback" th:errors="*{modelo}"></div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-md-4 mb-3">
+						<label for="anio" class="form-label">Año</label>
+						<input type="text" inputmode="numeric" class="form-control" id="anio" th:field="*{anio}"
+							   th:classappend="${#fields.hasErrors('anio')} ? 'is-invalid'">
+						<div class="invalid-feedback" th:errors="*{anio}"></div>
+					</div>
+					<div class="col-md-4 mb-3">
+						<label for="color" class="form-label">Color</label>
+						<input type="text" class="form-control" id="color" th:field="*{color}"
+							   th:classappend="${#fields.hasErrors('color')} ? 'is-invalid'">
+						<div class="invalid-feedback" th:errors="*{color}"></div>
+					</div>
+					<div class="col-md-4 mb-3">
+						<label for="kilometraje" class="form-label">Kilometraje</label>
+						<input type="text" inputmode="numeric" class="form-control" id="kilometraje" th:field="*{kilometraje}"
+							   th:classappend="${#fields.hasErrors('kilometraje')} ? 'is-invalid'">
+						<div class="invalid-feedback" th:errors="*{kilometraje}"></div>
+					</div>
+				</div>
+				<div class="mb-3">
+					<label for="vin" class="form-label">VIN</label>
+					<input type="text" class="form-control" id="vin" th:field="*{vin}"
+						   th:classappend="${#fields.hasErrors('vin')} ? 'is-invalid'">
+					<div class="invalid-feedback" th:errors="*{vin}"></div>
+				</div>
+				<button type="submit" class="btn btn-primary">Guardar</button>
+				<a class="btn btn-link" th:href="@{/recepcion/clientes/{id}(id=${cliente.id})}">Cancelar</a>
+			</form>
+		</div>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

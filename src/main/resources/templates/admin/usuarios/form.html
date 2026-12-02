@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuario interno')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container" style="max-width: 640px;">
+	<h1 class="h3 mb-3" th:text="${modoEdicion} ? 'Editar usuario' : 'Nuevo usuario'">Usuario</h1>
+	<div class="card shadow-sm">
+		<div class="card-body">
+			<div th:replace="~{fragments/layout :: alertas}"></div>
+			<form th:action="@{${accion}}" th:object="${form}" method="post" novalidate>
+				<div class="mb-3">
+					<label for="nombreCompleto" class="form-label">Nombre completo</label>
+					<input type="text" class="form-control" id="nombreCompleto" th:field="*{nombreCompleto}"
+						   th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'is-invalid'">
+					<div class="invalid-feedback" th:errors="*{nombreCompleto}"></div>
+				</div>
+				<div class="mb-3">
+					<label for="nombreUsuario" class="form-label">Nombre de usuario</label>
+					<input type="text" class="form-control" id="nombreUsuario" th:field="*{nombreUsuario}"
+						   th:readonly="${modoEdicion}" th:classappend="${#fields.hasErrors('nombreUsuario')} ? 'is-invalid'">
+					<div class="invalid-feedback" th:errors="*{nombreUsuario}"></div>
+				</div>
+				<div class="mb-3">
+					<label for="rol" class="form-label">Rol</label>
+					<select class="form-select" id="rol" th:field="*{rol}" th:classappend="${#fields.hasErrors('rol')} ? 'is-invalid'">
+						<option value="">Seleccione...</option>
+						<option th:each="r : ${roles}" th:value="${r}" th:text="${r}">ROL</option>
+					</select>
+					<div class="invalid-feedback" th:errors="*{rol}"></div>
+				</div>
+				<div class="mb-3" th:unless="${modoEdicion}">
+					<label for="password" class="form-label">Clave inicial</label>
+					<input type="password" class="form-control" id="password" name="password"
+						   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" autocomplete="new-password">
+					<div class="form-text">El usuario deberá cambiarla en su primer ingreso.</div>
+					<div class="invalid-feedback" th:errors="*{password}"></div>
+				</div>
+				<button type="submit" class="btn btn-primary">Guardar</button>
+				<a class="btn btn-link" th:href="@{/admin/usuarios}">Cancelar</a>
+			</form>
+		</div>
+	</div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
