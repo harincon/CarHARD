@@ -10,7 +10,14 @@
 		:root { --ch-azul: #1f3864; --ch-azul-2: #2f5496; --ch-acento: #f2a900; }
 		body { background: #f7f8fb; }
 		.ch-nav { background: var(--ch-azul); }
-		.ch-hero { background: linear-gradient(135deg, var(--ch-azul) 0%, var(--ch-azul-2) 100%); color: #fff; }
+		/* Foto del taller con un velo azul: mas oscuro a la izquierda (donde va el texto) y claro a la derecha */
+		.ch-hero { color: #fff; min-height: 34rem; display: flex; align-items: center;
+			background: linear-gradient(90deg, rgba(31,56,100,.96) 0%, rgba(31,56,100,.88) 35%, rgba(31,56,100,.45) 65%, rgba(31,56,100,.15) 100%),
+				var(--ch-azul) url('/img/taller.jpg') center 68% / cover no-repeat; }
+		.ch-hero h1, .ch-hero .lead { text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+		@media (max-width: 767.98px) {
+			.ch-hero { background: linear-gradient(rgba(31,56,100,.88), rgba(31,56,100,.8)), var(--ch-azul) url('/img/taller.jpg') center / cover no-repeat; }
+		}
 		.ch-hero .lead { color: rgba(255,255,255,.85); max-width: 40rem; }
 		.ch-marca { font-weight: 800; letter-spacing: .02em; }
 		.ch-marca span { color: var(--ch-acento); }

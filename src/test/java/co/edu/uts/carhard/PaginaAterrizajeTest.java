@@ -50,6 +50,15 @@ class PaginaAterrizajeTest {
 	}
 
 	@Test
+	void elEncabezadoUsaLaFotoDelTallerYSeVeSinSesion() throws Exception {
+		String body = Sesiones.cuerpo(mvc.perform(get("/")).andReturn());
+		assertThat(body).contains("/img/taller.jpg");
+		MvcResult foto = mvc.perform(get("/img/taller.jpg")).andExpect(status().isOk()).andReturn();
+		assertThat(foto.getResponse().getContentType()).startsWith("image/jpeg");
+		assertThat(foto.getResponse().getContentAsByteArray().length).isBetween(50_000, 700_000);
+	}
+
+	@Test
 	void lasDemasRutasSiguenProtegidas() throws Exception {
 		mvc.perform(get("/inicio")).andExpect(redirectedUrl("/login"));
 		mvc.perform(get("/admin/usuarios")).andExpect(redirectedUrl("/login"));
